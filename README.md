@@ -265,4 +265,4 @@ None of them use `Authorization: Bearer` — a common assumption that causes 403
 ## Author
 
 **Yash Vardhan Malik**  
-[yash@yaxhmalik.dev](mailto:yash@yaxhmalik.dev)
+
