@@ -29,9 +29,11 @@ def find_lookalike_companies(seed_domain: str, limit: int = 10, mock: bool = Fal
     """
     Returns a list of dicts: [{"domain": "...", "name": "..."}, ...]
     """
+    # Normalize domain — lowercase, strip spaces
+    seed_domain = seed_domain.strip().lower()
     cache_key = f"{seed_domain}:{limit}"
 
-    # Check cache first (always, unless --no-cache)
+    # Check cache first — only use if result is non-empty
     cached = cache_get("ocean", cache_key)
     if cached:
         log_info("Using cached Ocean.io response")
@@ -81,6 +83,13 @@ def find_lookalike_companies(seed_domain: str, limit: int = 10, mock: bool = Fal
                 name = company.get("name", "")
                 if domain:
                     companies.append({"domain": domain, "name": name})
+
+            if not companies:
+                log_warning(
+                    f"Ocean.io returned 0 results for '{seed_domain}'. "
+                    "This domain may not be indexed. Try a major SaaS domain like stripe.com, notion.so, linear.app"
+                )
+                return []   # don't cache empty — allow retry with different domain
 
             cache_set("ocean", cache_key, companies)
             return companies
